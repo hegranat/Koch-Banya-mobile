@@ -1,17 +1,11 @@
 {
-  "name": "Five Nights at Koch Banya's",
-  "short_name": "Koch Banya",
-  "start_url": "./index.html",
+  "background_color": "#ffffff",
+  "dir": "ltr",
   "display": "fullscreen",
+  "name": "FNACB",
   "orientation": "landscape",
-  "background_color": "#000000",
-  "theme_color": "#000000",
-  "icons": [
-    {
-      "src": "images/menu_back.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  "scope": "/",
+  "short_name": "coch",
+  "start_url": "/",
+  "theme_color": "#ffffff"
 }
