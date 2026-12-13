@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5 Ночей на Даче — Тактическая версия v4</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="view"></canvas>
+
+    <div id="steam-overlay"></div>
+    <div id="heat-vignette"></div>
+
+    <div id="bush-overlay">
+      <div class="bush-label">ВЫ В КУСТЕ — ФОНАРИК ЗАБЛОКИРОВАН!</div>
+    </div>
+
+    <div id="alert-banner"></div>
+
+    <div id="hud-top">
+      <div class="hud-box">
+        <div id="clock-text">12:00 AM</div>
+        <div id="night-text">Ночь 1 • Дачная баня</div>
+      </div>
+
+      <div class="hud-box bars-panel">
+        <div class="bar-row">
+          <div class="bar-header">
+            <span>Заряд фонарика</span>
+            <span id="battery-val">100%</span>
+          </div>
+          <div class="bar-track"><div id="battery-fill" class="bar-fill"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-header">
+            <span>Банный пар в офисе</span>
+            <span id="steam-val">0%</span>
+          </div>
+          <div class="bar-track"><div id="steam-fill" class="bar-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cam-panel">
+      <div class="cam-title">Планшет наблюдения</div>
+      <div class="cam-grid">
+        <button class="cam-btn selected" data-cam="1">CAM 1<br>Печь</button>
+        <button class="cam-btn" data-cam="2">CAM 2<br>Веники</button>
+        <button class="cam-btn" data-cam="3">CAM 3<br>Труба</button>
+      </div>
+      <div id="cam-action-box">
+        <div class="resource-info">
+          <span id="cam-res-text">Ковши воды: 6 / 6</span>
+        </div>
+        <button id="btn-cam-action" class="cam-action-btn">Поддать пару в печь [E]</button>
+        <div id="cam-res-hint" style="font-size: 13px; color: #94a3b8;"></div>
+      </div>
+    </div>
+
+    <div id="hud-bottom">
+      <button id="btn-flashlight" class="ctrl-btn">Фонарик в проход [Удерж. ЛКМ / Пробел]</button>
+      <button id="btn-vent" class="ctrl-btn">Вентиляция: ЗАКРЫТА [V]</button>
+      <button id="btn-bush" class="ctrl-btn">Надеть куст [C]</button>
+      <button id="btn-cam" class="ctrl-btn">Камеры [Tab / S]</button>
+    </div>
+
+    <!-- Главное меню -->
+    <div id="menu-screen" class="screen-overlay">
+      <div class="menu-card">
+        <h1>5 НОЧЕЙ НА ДАЧЕ</h1>
+        <div class="rules-box">
+          <b>1. Старший Коч-братан (CAM 1):</b> Когда он встаёт к выходу — жми <b>«Поддать пару [E]»</b>. Пар выгонит его обратно, но заполнит офис духотой.<br><br>
+          <b>2. Проветривание и Младший (CAM 2–3):</b> Чтобы выпустить пар, открой <b>Вентиляцию [V]</b>. Но если Младший сидит в <b>CAM 3</b>, он вылезет в офис! Сначала вымани его <b>вениками на CAM 2 [Q]</b>.<br><br>
+          <b>3. Риск куста [C]:</b> Если Младший вылез и замерцал свет — срочно надень <b>Куст [C]</b>. Но пока ты в кусте, фонарик не работает и можно пропустить Старшего в проходе!
+        </div>
+
+        <div class="setting-row">
+          <label for="opt-diff">Сложность ночи:</label>
+          <select id="opt-diff">
+            <option value="0.8">Спокойная (Ночь 1)</option>
+            <option value="1.0" selected>Обычная (Ночь 2)</option>
+            <option value="1.35">Хардкор (Коч-режим)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <label for="opt-sens">Чувствительность обзора:</label>
+          <input id="opt-sens" type="range" min="0.6" max="2.0" step="0.1" value="1.2">
+        </div>
+
+        <div class="setting-row">
+          <label for="opt-vol">Громкость звука:</label>
+          <input id="opt-vol" type="range" min="0" max="1" step="0.05" value="0.7">
+        </div>
+
+        <button id="btn-start" class="menu-btn">НАЧАТЬ СМЕНУ (12:00 AM)</button>
+      </div>
+    </div>
+
+    <!-- Пауза -->
+    <div id="pause-screen" class="screen-overlay" style="display: none;">
+      <div class="menu-card">
+        <h1>ПАУЗА</h1>
+        <p>Нажмите Esc или кнопку ниже, чтобы вернуться на пост.</p>
+        <button id="btn-resume" class="menu-btn">ПРОДОЛЖИТЬ</button>
+        <button id="btn-to-menu" class="menu-btn" style="background: #2b1d1d; border-color: #7f1d1d;">В ГЛАВНОЕ МЕНЮ</button>
+      </div>
+    </div>
+
+    <!-- Финал -->
+    <div id="gameover-screen" class="screen-overlay" style="display: none;">
+      <div class="menu-card">
+        <h1 id="gameover-title">ВАС ПОЙМАЛИ!</h1>
+        <p id="gameover-reason"></p>
+        <button id="btn-restart" class="menu-btn">ПОПРОБОВАТЬ СНОВА</button>
+      </div>
+    </div>
+  </div>
+  <script src="audio.js"></script>
+  <script src="renderer.js"></script>
+  <script src="logic.js"></script>
+  <script src="fnaf_triggers.js"></script>
+  <script src="fnaf_effects.js"></script>
+  <script src="fnaf_sandbox.js"></script>
+  <script src="fnaf_menu.js"></script>
+  <script src="fnaf_sprites.js"></script>
+  <script src="fnaf_map.js"></script>
+  <script src="fnaf_hud.js"></script>
+  <script src="fnaf_easter.js"></script>
+  <script src="fnaf_gameover.js"></script>
+  <script src="fnaf_win.js"></script>
+  <script src="fnaf_pause.js"></script>
+  <script src="fnaf_sounds.js"></script>
+  <script src="fnaf_transition.js"></script>
+  <script src="fnaf_bush.js"></script>
+  <script src="fnaf_mobile.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
